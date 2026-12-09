@@ -1,0 +1,65 @@
+{
+  "notebook_version": "stage2b_nbm_v1",
+  "farms": {
+    "Wind Farm A": {
+      "farm": "Wind Farm A",
+      "clean_avg_sensors": 52,
+      "events_total": 22,
+      "events_fault": 12,
+      "events_normal": 10,
+      "prediction_hours_total": 8498,
+      "pca_nbm": {
+        "event_auroc": 0.9,
+        "event_auprc": 0.9376,
+        "prefault_event_auroc": 0.5583,
+        "window_auroc": 0.6549
+      },
+      "autoencoder_nbm": {
+        "event_auroc": 0.7,
+        "event_auprc": 0.762,
+        "prefault_event_auroc": 0.4833,
+        "window_auroc": 0.7059
+      }
+    },
+    "Wind Farm B": {
+      "farm": "Wind Farm B",
+      "clean_avg_sensors": 63,
+      "events_total": 15,
+      "events_fault": 6,
+      "events_normal": 9,
+      "prediction_hours_total": 12034,
+      "pca_nbm": {
+        "event_auroc": 0.6111,
+        "event_auprc": 0.525,
+        "prefault_event_auroc": 0.463,
+        "window_auroc": 0.4602
+      },
+      "autoencoder_nbm": {
+        "event_auroc": 0.6481,
+        "event_auprc": 0.6452,
+        "prefault_event_auroc": 0.3704,
+        "window_auroc": 0.5806
+      }
+    },
+    "Wind Farm C": {
+      "farm": "Wind Farm C",
+      "clean_avg_sensors": 238,
+      "events_total": 58,
+      "events_fault": 27,
+      "events_normal": 31,
+      "prediction_hours_total": 26487,
+      "pca_nbm": {
+        "event_auroc": 0.7933,
+        "event_auprc": 0.7765,
+        "prefault_event_auroc": 0.509,
+        "window_auroc": 0.7038
+      },
+      "autoencoder_nbm": {
+        "event_auroc": 0.779,
+        "event_auprc": 0.7998,
+        "prefault_event_auroc": 0.4875,
+        "window_auroc": 0.6789
+      }
+    }
+  }
+}
