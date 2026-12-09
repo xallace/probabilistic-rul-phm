@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.0",
+  "experiment": "NASA C-MAPSS FD004 Operating-Regime Normalization Ablation (k=1 vs k=6)",
+  "dataset_spec": {
+    "benchmark": "NASA C-MAPSS FD004",
+    "train_engines": 249,
+    "train_rows": 61249,
+    "test_engines": 248,
+    "test_rows": 41214,
+    "operating_conditions": 6,
+    "fault_modes": 2,
+    "active_sensors": 21,
+    "cumulative_wear_proxies": [
+      "cum_cycles",
+      "cum_energy"
+    ],
+    "total_input_features": 23,
+    "window_size_cycles": 30,
+    "rul_target_convention": "piecewise-linear RUL capped at 130 cycles for both train and test",
+    "max_rul_cap": 130.0,
+    "split_protocol": "strict asset-level 80/20 train/validation split (200 train / 49 val engines, zero unit leakage)",
+    "train_censor_fraction": 0.25,
+    "train_censored_units": 51,
+    "model_architecture": "5-model Conv1d(2x, k=3, 64ch) + 2-layer GRU(64) Deep Ensemble with continuous right-censored Weibull NLL head (WTTE-style)",
+    "horizon_cycles": 30.0,
+    "seed": 42
+  },
+  "regime_aware_k6": {
+    "n_op_clusters": 6,
+    "source_of_truth": "readme_table_FD004.md (2026-12-09 17:49 CET)",
+    "diagnostic_plot": "results/diagnostics_FD004_k6.png",
+    "test_last_cycle": {
+      "rmse": 13.96,
+      "mae": 9.74,
+      "nasa_phm_score": 1134.2,
+      "c_index": 0.9059,
+      "coverage_90_pct": 96.4,
+      "brier_horizon_30c": 0.0264
+    },
+    "calibration_all_windows": {
+      "val_ece_30c": 0.0148,
+      "test_ece_30c": 0.005,
+      "val_brier_30c": 0.0199,
+      "test_brier_30c": 0.0075
+    }
+  },
+  "global_scaling_k1": {
+    "n_op_clusters": 1,
+    "source_of_truth": "metrics_FD004.json (2026-12-09 18:05 CET, primary k=1 ablation run on starter notebook)",
+    "calibration_plot": "results/calibration_quantile_FD004_k1_run1.png",
+    "test_last_cycle": {
+      "rmse": 21.18,
+      "mae": 15.6,
+      "nasa_phm_score": 3903.1,
+      "c_index": 0.8479,
+      "coverage_90_pct": 90.3,
+      "brier_horizon_30c": 0.0537
+    },
+    "calibration_all_windows": {
+      "val_ece_30c": 0.0262,
+      "test_ece_30c": 0.0018,
+      "val_brier_30c": 0.0325,
+      "test_brier_30c": 0.0126
+    }
+  },
+  "global_scaling_k1_replicate": {
+    "n_op_clusters": 1,
+    "source_of_truth": "metrics_FD004_k1.json / readme_table_FD004_k1.md (2026-12-09 18:16 CET, standalone FD004_ablation_k1.ipynb replicate)",
+    "calibration_plot": "results/calibration_quantile_FD004_k1.png",
+    "test_last_cycle": {
+      "rmse": 21.27,
+      "mae": 15.9,
+      "nasa_phm_score": 3915.1,
+      "c_index": 0.8468,
+      "coverage_90_pct": 91.5,
+      "brier_horizon_30c": 0.0548
+    },
+    "calibration_all_windows": {
+      "val_ece_30c": 0.0325,
+      "test_ece_30c": 0.0039,
+      "val_brier_30c": 0.0342,
+      "test_brier_30c": 0.0127
+    }
+  },
+  "deltas_k6_vs_k1": {
+    "rmse_abs_cycles": -7.22,
+    "rmse_rel_pct": -34.1,
+    "mae_abs_cycles": -5.86,
+    "mae_rel_pct": -37.6,
+    "nasa_phm_score_abs": -2768.9,
+    "nasa_phm_score_rel_pct": -70.9,
+    "c_index_abs": 0.058,
+    "coverage_90_pp": 6.1,
+    "brier_horizon_30c_abs": -0.0273,
+    "brier_horizon_30c_rel_pct": -50.8,
+    "val_brier_all_windows_rel_pct": -38.8,
+    "test_brier_all_windows_rel_pct": -40.5
+  },
+  "provenance_notes": [
+    "In the original Colab output directory, metrics_FD004.json and calibration_quantile_FD004.png were overwritten at 18:05 CET by the first k=1 run due to an un-tagged filename reassignment in Cell 17.",
+    "readme_table_FD004.md (17:49 CET) remained untouched and serves as the single source of truth for the k=6 run.",
+    "The genuine k=6 three-panel diagnostic figure (trajectory + CI bands, survival curve S(tau), calibration curve) was preserved in Cell 15 of the starter notebook and exported verbatim to results/diagnostics_FD004_k6.png.",
+    "The filename bug and n_op_clusters=6 default have been restored in notebooks/stage1_probabilistic_rul_FD004_k6.ipynb so future runs emit distinct *_FD004_k6.* files."
+  ]
+}
