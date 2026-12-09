@@ -1,12 +1,13 @@
 {
-  "schema_version": "1.0",
-  "experiment": "NASA C-MAPSS FD004 Operating-Regime Normalization Ablation (k=1 vs k=6)",
+  "schema_version": "2.0",
+  "experiment": "NASA C-MAPSS FD004 Operating-Regime Normalization Ablation (k=1 vs k=6, v2)",
   "dataset_spec": {
     "benchmark": "NASA C-MAPSS FD004",
     "train_engines": 249,
     "train_rows": 61249,
     "test_engines": 248,
     "test_rows": 41214,
+    "test_official_rul_range_cycles": [6, 195],
     "operating_conditions": 6,
     "fault_modes": 2,
     "active_sensors": 21,
@@ -16,39 +17,61 @@
     ],
     "total_input_features": 23,
     "window_size_cycles": 30,
-    "rul_target_convention": "piecewise-linear RUL capped at 130 cycles for both train and test",
+    "rul_target_convention": "piecewise-linear RUL capped at 130 cycles during training; evaluated on both capped (<= 130c) and uncapped official test RUL",
     "max_rul_cap": 130.0,
     "split_protocol": "strict asset-level 80/20 train/validation split (200 train / 49 val engines, zero unit leakage)",
     "train_censor_fraction": 0.25,
     "train_censored_units": 51,
-    "model_architecture": "5-model Conv1d(2x, k=3, 64ch) + 2-layer GRU(64) Deep Ensemble with continuous right-censored Weibull NLL head (WTTE-style)",
+    "model_architecture": "5-model Conv1d(2x, k=3, 64ch, dropout after 1st conv block only) + 2-layer GRU(64) Deep Ensemble with continuous right-censored Weibull NLL head (init bias [4.0, 0.0] -> alpha ~= 61.3, beta = 4.3)",
     "horizon_cycles": 30.0,
+    "horizon_eval_mode": "analytic_exact_tau_30.0",
     "seed": 42
   },
-  "regime_aware_k6": {
+  "regime_aware_k6_v2": {
     "n_op_clusters": 6,
-    "source_of_truth": "readme_table_FD004.md (2026-12-09 17:49 CET)",
+    "notebook": "notebooks/stage1_probabilistic_rul_FD004_k6_v2.ipynb",
+    "source_of_truth": "results/metrics_FD004_k6.json",
     "diagnostic_plot": "results/diagnostics_FD004_k6.png",
-    "test_last_cycle": {
+    "calibration_plot": "results/calibration_quantile_FD004_k6.png",
+    "test_last_cycle_capped_130c": {
       "rmse": 13.96,
       "mae": 9.74,
-      "nasa_phm_score": 1134.2,
+      "nasa_phm_score": 1132.1,
       "c_index": 0.9059,
       "coverage_90_pct": 96.4,
+      "mean_width_90_cycles": 53.63,
+      "median_width_90_cycles": 59.14,
+      "brier_horizon_30c": 0.0264
+    },
+    "test_last_cycle_uncapped_official": {
+      "rmse": 24.93,
+      "mae": 17.17,
+      "nasa_phm_score": 3836.4,
+      "c_index": 0.8872,
+      "coverage_90_pct": 78.2,
+      "mean_width_90_cycles": 53.63,
+      "median_width_90_cycles": 59.14,
       "brier_horizon_30c": 0.0264
     },
     "calibration_all_windows": {
-      "val_ece_30c": 0.0148,
-      "test_ece_30c": 0.005,
-      "val_brier_30c": 0.0199,
+      "val_ece_30c": 0.0145,
+      "test_ece_30c": 0.0054,
+      "val_brier_30c": 0.0198,
       "test_brier_30c": 0.0075
+    },
+    "decision_policy": {
+      "cost_preventive": 1500.0,
+      "cost_unplanned": 15000.0,
+      "p_star": 0.1,
+      "test_engines_triggered": 80,
+      "test_engines_total": 248
     }
   },
-  "global_scaling_k1": {
+  "global_scaling_k1_primary": {
     "n_op_clusters": 1,
-    "source_of_truth": "metrics_FD004.json (2026-12-09 18:05 CET, primary k=1 ablation run on starter notebook)",
+    "source_of_truth": "metrics_FD004.json (2026-12-09 18:05 CET, primary k=1 ablation run)",
     "calibration_plot": "results/calibration_quantile_FD004_k1_run1.png",
-    "test_last_cycle": {
+    "test_last_cycle_capped_130c": {
       "rmse": 21.18,
       "mae": 15.6,
       "nasa_phm_score": 3903.1,
@@ -63,11 +86,12 @@
       "test_brier_30c": 0.0126
     }
   },
-  "global_scaling_k1_replicate": {
+  "global_scaling_k1_standalone_replicate": {
     "n_op_clusters": 1,
-    "source_of_truth": "metrics_FD004_k1.json / readme_table_FD004_k1.md (2026-12-09 18:16 CET, standalone FD004_ablation_k1.ipynb replicate)",
+    "notebook": "notebooks/FD004_ablation_k1.ipynb",
+    "source_of_truth": "metrics_FD004_k1.json / readme_table_FD004_k1.md (2026-12-09 18:16 CET, standalone replicate)",
     "calibration_plot": "results/calibration_quantile_FD004_k1.png",
-    "test_last_cycle": {
+    "test_last_cycle_capped_130c": {
       "rmse": 21.27,
       "mae": 15.9,
       "nasa_phm_score": 3915.1,
@@ -82,24 +106,50 @@
       "test_brier_30c": 0.0127
     }
   },
-  "deltas_k6_vs_k1": {
+  "deltas_k6_v2_vs_k1_primary": {
     "rmse_abs_cycles": -7.22,
     "rmse_rel_pct": -34.1,
     "mae_abs_cycles": -5.86,
     "mae_rel_pct": -37.6,
-    "nasa_phm_score_abs": -2768.9,
-    "nasa_phm_score_rel_pct": -70.9,
+    "nasa_phm_score_abs": -2771.0,
+    "nasa_phm_score_rel_pct": -71.0,
     "c_index_abs": 0.058,
     "coverage_90_pp": 6.1,
     "brier_horizon_30c_abs": -0.0273,
     "brier_horizon_30c_rel_pct": -50.8,
-    "val_brier_all_windows_rel_pct": -38.8,
-    "test_brier_all_windows_rel_pct": -40.5
+    "val_brier_all_windows_rel_pct": -39.1,
+    "test_brier_all_windows_rel_pct": -40.5,
+    "test_ece_all_windows_abs": 0.0036
+  },
+  "deltas_k6_v2_vs_k1_standalone_replicate": {
+    "rmse_abs_cycles": -7.31,
+    "rmse_rel_pct": -34.4,
+    "mae_abs_cycles": -6.16,
+    "mae_rel_pct": -38.7,
+    "nasa_phm_score_abs": -2783.0,
+    "nasa_phm_score_rel_pct": -71.1,
+    "c_index_abs": 0.0591,
+    "coverage_90_pp": 4.9,
+    "brier_horizon_30c_abs": -0.0284,
+    "brier_horizon_30c_rel_pct": -51.8,
+    "val_brier_all_windows_rel_pct": -42.1,
+    "test_brier_all_windows_rel_pct": -40.9,
+    "test_ece_all_windows_abs": 0.0015
+  },
+  "k1_run_to_run_spread_pct": {
+    "rmse_pct": 0.42,
+    "nasa_phm_score_pct": 0.31,
+    "c_index_pct": 0.13,
+    "mae_pct": 1.92,
+    "brier_horizon_30c_pct": 2.05,
+    "val_brier_pct": 5.23,
+    "test_brier_pct": 0.79,
+    "val_ece_pct": 24.05,
+    "test_ece_pct": 116.67
   },
   "provenance_notes": [
-    "In the original Colab output directory, metrics_FD004.json and calibration_quantile_FD004.png were overwritten at 18:05 CET by the first k=1 run due to an un-tagged filename reassignment in Cell 17.",
-    "readme_table_FD004.md (17:49 CET) remained untouched and serves as the single source of truth for the k=6 run.",
-    "The genuine k=6 three-panel diagnostic figure (trajectory + CI bands, survival curve S(tau), calibration curve) was preserved in Cell 15 of the starter notebook and exported verbatim to results/diagnostics_FD004_k6.png.",
-    "The filename bug and n_op_clusters=6 default have been restored in notebooks/stage1_probabilistic_rul_FD004_k6.ipynb so future runs emit distinct *_FD004_k6.* files."
+    "All v2 k=6 metrics, both diagnostic/calibration PNGs, and capped/uncapped test evaluations come directly from a complete, clean execution of notebooks/stage1_probabilistic_rul_FD004_k6_v2.ipynb (5/5 code cells executed, 5/5 ensemble members trained) saved to results/metrics_FD004_k6.json.",
+    "In an earlier Colab run (18:05 CET), an untagged path overwrote metrics_FD004.json with a k=1 run (RMSE 21.18). Consequently, the auto-generated comparison table inside notebooks/FD004_ablation_k1.ipynb compared k=1 (standalone replicate, RMSE 21.27) against k=1 (run 1, RMSE 21.18). A markdown callout at the bottom of that notebook documents this and redirects readers to results/ablation_FD004_k1_vs_k6_v2.md.",
+    "Both k=1 runs (primary 21.18 and standalone replicate 21.27) are retained transparently for provenance auditing; < 0.5% run-to-run spread applies specifically to RMSE (0.42%), PHM Score (0.31%), and C-index (0.13%), whereas MAE (1.92%), Brier@30c (2.05%), and small-magnitude ECE vary more across runs."
   ]
 }

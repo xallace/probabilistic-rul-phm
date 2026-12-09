@@ -1,0 +1,44 @@
+{
+  "dataset": "FD004",
+  "notebook_version": "v2",
+  "n_op_clusters": 6,
+  "censor_fraction": 0.25,
+  "n_ensemble": 5,
+  "max_rul_cap": 130.0,
+  "horizon_cycles": 30.0,
+  "horizon_eval_mode": "analytic_exact_tau_30.0",
+  "seed": 42,
+  "test_last_cycle": {
+    "rmse": 13.96,
+    "mae": 9.74,
+    "nasa_phm_score": 1132.1,
+    "c_index": 0.9059,
+    "coverage_90_pct": 96.4,
+    "mean_width_90_cycles": 53.63,
+    "median_width_90_cycles": 59.14,
+    "brier_horizon": 0.0264
+  },
+  "test_last_cycle_uncapped_official": {
+    "rmse": 24.93,
+    "mae": 17.17,
+    "nasa_phm_score": 3836.4,
+    "c_index": 0.8872,
+    "coverage_90_pct": 78.2,
+    "mean_width_90_cycles": 53.63,
+    "median_width_90_cycles": 59.14,
+    "brier_horizon": 0.0264
+  },
+  "calibration_all_windows": {
+    "val_ece": 0.0145,
+    "val_brier": 0.0198,
+    "test_ece": 0.0054,
+    "test_brier": 0.0075
+  },
+  "decision_policy": {
+    "cost_preventive": 1500.0,
+    "cost_unplanned": 15000.0,
+    "p_star": 0.1,
+    "test_engines_triggered": 80,
+    "test_engines_total": 248
+  }
+}
